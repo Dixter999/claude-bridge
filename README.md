@@ -1,23 +1,26 @@
 # claude-bridge
 
-> Run Claude as a headless AI backend from any language. No API key needed.
+Run the [Claude Code CLI](https://claude.ai/code) as a headless AI backend from any language.
+No API key required. Works with any Claude subscription.
 
 ![Claude Bridge Architecture](assets/diagram.svg)
 
 ---
 
-## What is this?
+## Overview
 
-**Claude Bridge** is a pattern for calling the Claude Code CLI as a subprocess from any program, without a human at the terminal.
+Claude Bridge is a pattern for calling the [Claude Code CLI](https://claude.ai/code) as a subprocess from any program — Python, Node.js, Bash, Go — without a human at the terminal.
 
-Instead of dealing with API keys, HTTP clients, and rate limit headers, you spawn `claude` as a child process, send your prompt via stdin, and read the response. Claude handles authentication, model selection, tool execution, and multi-turn reasoning.
+Instead of managing API keys, HTTP clients, or rate limit headers, you spawn `claude` as a child process, send your prompt via stdin, and read the response. Claude handles authentication, model selection, tool execution, and multi-turn reasoning.
 
 ```bash
-echo "Analyze this codebase and list the top 3 improvement areas." | claude \
+echo "Analyze this codebase and list the main improvement areas." | claude \
   --dangerously-skip-permissions \
   --allowedTools "Read Glob Grep" \
   --max-turns 10
 ```
+
+Claude reads files, edits code, runs shell commands, and calls web APIs depending on which tools you allow. The only requirement is a working [Claude Code installation](https://claude.ai/code).
 
 ---
 
@@ -25,18 +28,18 @@ echo "Analyze this codebase and list the top 3 improvement areas." | claude \
 
 | | Mode A - Metered | Mode B - Subscription |
 |---|---|---|
-| **Flag** | `--print -` | (omit --print) |
-| **Output** | JSON-Lines stream | Raw text (ANSI cleanup needed) |
-| **Cost data** | cost_usd per call | Not tracked |
-| **Token counts** | Per call | Not tracked |
-| **Session resume** | `--resume <id>` | Not available |
-| **Best for** | Teams needing cost attribution | High-volume automated pipelines |
+| Flag | `--print -` | (omit --print) |
+| Output format | JSON-Lines stream | Raw text (ANSI cleanup needed) |
+| Cost per call | `total_cost_usd` returned | Not tracked |
+| Token counts | `input_tokens` / `output_tokens` | Not tracked |
+| Session resume | `--resume <session_id>` | Not available |
+| Best for | Cost attribution per call | High-volume automated pipelines |
 
 ---
 
 ## Quick start
 
-### Python - Mode B (subscription)
+### Python - Mode B
 
 ```python
 import os, re, subprocess
@@ -59,7 +62,7 @@ response = claude_invoke("Summarize the main purpose of this project.")
 print(response)
 ```
 
-### Python - Mode A (metered, with cost tracking)
+### Python - Mode A (with cost tracking)
 
 ```python
 import json, os, subprocess
@@ -82,7 +85,8 @@ def claude_invoke_metered(prompt, cwd=".", tools=None, max_turns=10):
             e = json.loads(line)
             if e.get("type") == "assistant":
                 for b in e.get("message", {}).get("content", []):
-                    if b.get("type") == "text": texts.append(b["text"])
+                    if b.get("type") == "text":
+                        texts.append(b["text"])
             elif e.get("type") == "result":
                 cost = e.get("total_cost_usd", 0.0)
         except json.JSONDecodeError:
@@ -95,13 +99,13 @@ def claude_invoke_metered(prompt, cwd=".", tools=None, max_turns=10):
 ```js
 const { invokeModeA, invokeModeB } = require('./examples/node/bridge.js');
 
-// Mode B - subscription
+// Mode B
 const text = await invokeModeB('Explain what this file does.', {
   allowedTools: ['Read'],
   maxTurns: 5,
 });
 
-// Mode A - metered with cost
+// Mode A with cost tracking
 const { content, costUsd } = await invokeModeA('Write unit tests for auth.py', {
   allowedTools: ['Read', 'Glob', 'Edit', 'Write', 'Bash'],
   maxTurns: 20,
@@ -111,39 +115,45 @@ const { content, costUsd } = await invokeModeA('Write unit tests for auth.py', {
 ### Bash
 
 ```bash
+# Mode B (default)
 ./examples/bash/bridge.sh "List all Python files and their purpose"
+
+# Mode A
 ./examples/bash/bridge.sh "Generate a test suite for this module" --mode-a
 ```
 
 ---
 
-## Key rules
+## Rules
 
-### 1. Strip nesting guards
+### Strip nesting guards
 
-When your program runs inside a Claude session, environment variables like `CLAUDECODE` are set. Strip them before spawning:
+When your program runs inside a Claude session, certain environment variables are set. Strip them before spawning the child process, otherwise the child `claude` process may refuse to start:
 
 ```python
-GUARDS = ["CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT",
-          "CLAUDE_CODE_SESSION", "CLAUDE_CODE_PARENT_SESSION"]
+GUARDS = [
+    "CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT",
+    "CLAUDE_CODE_SESSION", "CLAUDE_CODE_PARENT_SESSION",
+]
 env = {k: v for k, v in os.environ.items() if k not in GUARDS}
 ```
 
-### 2. Restrict tool surfaces with `--allowedTools`
+### Restrict tool surfaces
 
-Never give an agent more power than it needs:
+Never give an agent more capability than it needs for the task:
 
-```
-Read-only analysis:    Read Glob Grep
-Code writer:           Edit Write Read Glob Grep Bash MultiEdit
-Test runner:           Bash Read
-```
+| Role | `--allowedTools` |
+|------|-----------------|
+| Read-only analysis | `Read Glob Grep` |
+| Code writer | `Edit Write Read Glob Grep Bash MultiEdit` |
+| Test runner | `Bash Read` |
+| Full agent | `Edit Write Read Glob Grep Bash MultiEdit WebFetch` |
 
-### 3. Always set `--max-turns`
+### Set `--max-turns`
 
-Prevents runaway agent loops. Rule of thumb: 5-10 for simple tasks, 20-40 for complex multi-file work.
+Prevents runaway agent loops. Use 5-10 for simple tasks, 20-40 for complex multi-file work.
 
-### 4. Set `cwd` to the project root
+### Set `cwd` to the project root
 
 So `Edit`, `Write`, and `Bash` tools affect the right files:
 
@@ -151,41 +161,61 @@ So `Edit`, `Write`, and `Bash` tools affect the right files:
 subprocess.run([...], cwd="/path/to/target-project", ...)
 ```
 
-### 5. Use a higher timeout for Mode B
+### Mode B timeout
 
-Mode B has 10-30s of startup overhead. Use at least 2x your Mode A timeout:
+Mode B has 10-30 seconds of startup overhead from the welcome banner. Use at least 2x the Mode A timeout as a baseline:
 
 ```python
 # Mode A: timeout=300
-# Mode B: timeout=900
+# Mode B: timeout=900 minimum
+```
+
+---
+
+## CLAUDE.md context
+
+Both modes automatically load `CLAUDE.md` from the working directory during process initialization, before the first prompt is read. Place a `CLAUDE.md` at the root of your target project to give Claude persistent context:
+
+```markdown
+# MyProject
+
+FastAPI service. Test command: uv run pytest tests/.
+Database: PostgreSQL at localhost:5432. Never commit .env files.
 ```
 
 ---
 
 ## Token reduction
 
-Fewer tokens = faster responses and lower cost. Three techniques that compose:
+Reducing input tokens produces faster responses and lower cost in Mode A. Three techniques that compose cleanly:
 
-### RTK - filter Bash output
+### RTK
 
-[RTK](https://github.com/rtk-ai/rtk) intercepts command output before it enters Claude's context. A 200-test pytest failure run produces around 15,000 tokens raw. RTK trims it to around 800.
+[RTK](https://github.com/rtk-ai/rtk) intercepts command output before it enters Claude's context window. A 200-test pytest failure produces around 15,000 tokens of raw output. RTK filters it to the failed tests and tracebacks only, around 800 tokens.
 
-Add to agent system prompt:
+Instruct agents via system prompt:
+
 ```
-Use rtk to filter verbose output:
+Use rtk to filter verbose command output:
   rtk pytest tests/ -v
   rtk git diff main..HEAD
+
+RTK preserves failures and tracebacks. It removes passing test lines and progress bars.
 ```
 
-### TOON - compress structured data
+Install: `npm i -g @rtk-ai/rtk`
 
-[TOON](https://github.com/toon-format/toon) encodes JSON 40% smaller, losslessly. Claude reads it natively.
+### TOON
+
+[TOON](https://github.com/toon-format/toon) (Token-Oriented Object Notation) encodes the same information as JSON in approximately 40% fewer tokens, losslessly. Claude reads it natively.
+
+Apply to structured data sent in prompts (task lists, configuration, metadata):
 
 ```
-# JSON (55 tokens)
+# JSON
 [{"task": "Write tests", "agent": "coder", "priority": "high"}]
 
-# TOON (~33 tokens)
+# TOON (~33% fewer tokens)
 tasks
   - task: Write tests
     agent: coder
@@ -194,64 +224,60 @@ tasks
 
 ### Context truncation
 
-For read-only agents, trim context to the first 2500 chars. They write output, they don't need the full input body.
+For agents that write content rather than reading it, trim the input context:
 
----
-
-## CLAUDE.md integration
-
-Add `CLAUDE.md` to your project root. Both Mode A and Mode B load it automatically before reading the prompt:
-
-```markdown
-# MyProject
-
-This is a FastAPI service. Test command: `uv run pytest tests/`.
-Database: PostgreSQL at localhost:5432. Never commit .env files.
+```python
+BODY_LIMIT = 2500
+issue_body = issue_body[:BODY_LIMIT]
 ```
 
 ---
 
 ## Use as a Claude Code skill
 
-Add to your project's `CLAUDE.md` to make Claude aware of the bridge pattern:
+Add to your project's `CLAUDE.md`:
 
 ```markdown
 ## Agent backend
 Use the Claude Bridge pattern from github.com/Dixter999/claude-bridge
-when implementing any headless AI agent. See CLAUDE.md in that repo.
+when building any headless AI agent in this project.
 ```
+
+Or copy `CLAUDE.md` from this repository into your project's `.claude/commands/` folder.
 
 ---
 
 ## Requirements
 
-- `claude` CLI installed and authenticated (`claude --version`)
-- `--dangerously-skip-permissions` available on your account/machine
+- [Claude Code](https://claude.ai/code) installed and authenticated
+- `--dangerously-skip-permissions` available on the target machine
 - Python 3.8+ / Node.js 18+ / Bash 4+
 
 ---
 
-## Files
+## Repository structure
 
 ```
 claude-bridge/
 ├── examples/
 │   ├── python/
-│   │   ├── bridge_mode_a.py   # Metered - stream-json output
-│   │   └── bridge_mode_b.py   # Subscription - stdin-pipe
+│   │   ├── bridge_mode_a.py   Mode A - stream-json output with cost tracking
+│   │   └── bridge_mode_b.py   Mode B - stdin-pipe, no cost tracking
 │   ├── node/
-│   │   └── bridge.js          # Node.js - both modes
+│   │   └── bridge.js          Node.js implementation, both modes
 │   └── bash/
-│       └── bridge.sh          # Bash wrapper
+│       └── bridge.sh          Bash wrapper
 ├── docs/
-│   ├── mode-a.md              # Mode A deep dive
-│   ├── mode-b.md              # Mode B deep dive
-│   └── token-reduction.md     # RTK, TOON, truncation
-└── CLAUDE.md                  # Skill instructions for Claude Code
+│   ├── mode-a.md              Mode A reference
+│   ├── mode-b.md              Mode B reference
+│   └── token-reduction.md     RTK, TOON, truncation details
+├── assets/
+│   └── diagram.svg            Architecture diagram
+└── CLAUDE.md                  Skill instructions for Claude Code
 ```
 
 ---
 
 ## License
 
-MIT
+[MIT](LICENSE)

@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 740" width="960" height="740" font-family="'Segoe UI', system-ui, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="100%" stop-color="#161b22"/>
+    </linearGradient>
+    <linearGradient id="modeAHeader" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1f6feb"/>
+      <stop offset="100%" stop-color="#388bfd"/>
+    </linearGradient>
+    <linearGradient id="modeBHeader" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#238636"/>
+      <stop offset="100%" stop-color="#2ea043"/>
+    </linearGradient>
+    <linearGradient id="reduceHeader" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6e40c9"/>
+      <stop offset="100%" stop-color="#8957e5"/>
+    </linearGradient>
+    <marker id="arrBlue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#388bfd"/>
+    </marker>
+    <marker id="arrGreen" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#2ea043"/>
+    </marker>
+    <marker id="arrGray" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#6e7681"/>
+    </marker>
+    <marker id="arrOrange" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#f78166"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="960" height="740" fill="url(#bg)" rx="14"/>
+  <rect x="1" y="1" width="958" height="738" fill="none" stroke="#21262d" stroke-width="1.5" rx="14"/>
+
+  <!-- Title -->
+  <text x="480" y="46" text-anchor="middle" fill="#e6edf3" font-size="22" font-weight="700" letter-spacing="0.5">Claude Bridge</text>
+  <text x="480" y="68" text-anchor="middle" fill="#6e7681" font-size="13">Run Claude CLI as a headless AI backend from any language</text>
+
+  <!-- ============================
+       TOKEN REDUCTION SECTION
+       ============================ -->
+  <rect x="40" y="92" width="880" height="108" rx="10" fill="#0d1117" stroke="#8957e5" stroke-width="1.5"/>
+  <!-- header strip -->
+  <rect x="40" y="92" width="880" height="30" rx="10" fill="url(#reduceHeader)"/>
+  <rect x="40" y="108" width="880" height="14" fill="url(#reduceHeader)"/>
+  <text x="480" y="113" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">Token Reduction Stack</text>
+
+  <!-- RTK pill -->
+  <rect x="64" y="134" width="260" height="54" rx="8" fill="#21262d" stroke="#8957e5" stroke-width="1"/>
+  <text x="194" y="153" text-anchor="middle" fill="#d2a8ff" font-size="11" font-weight="600">RTK</text>
+  <text x="194" y="170" text-anchor="middle" fill="#8b949e" font-size="10">Bash output filter</text>
+  <text x="194" y="184" text-anchor="middle" fill="#8b949e" font-size="10">60-90% reduction on pytest / git diff</text>
+
+  <!-- TOON pill -->
+  <rect x="350" y="134" width="260" height="54" rx="8" fill="#21262d" stroke="#8957e5" stroke-width="1"/>
+  <text x="480" y="153" text-anchor="middle" fill="#d2a8ff" font-size="11" font-weight="600">TOON</text>
+  <text x="480" y="170" text-anchor="middle" fill="#8b949e" font-size="10">Structured data format</text>
+  <text x="480" y="184" text-anchor="middle" fill="#8b949e" font-size="10">40% fewer tokens than JSON, lossless</text>
+
+  <!-- Truncation pill -->
+  <rect x="636" y="134" width="260" height="54" rx="8" fill="#21262d" stroke="#8957e5" stroke-width="1"/>
+  <text x="766" y="153" text-anchor="middle" fill="#d2a8ff" font-size="11" font-weight="600">Context Truncation</text>
+  <text x="766" y="170" text-anchor="middle" fill="#8b949e" font-size="10">Read-only agents capped</text>
+  <text x="766" y="184" text-anchor="middle" fill="#8b949e" font-size="10">2500 chars per agent call</text>
+
+  <!-- Arrow: Token Reduction -> Your App -->
+  <line x1="480" y1="200" x2="480" y2="232" stroke="#8957e5" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrGray)"/>
+  <text x="497" y="220" fill="#6e7681" font-size="9">optimized prompt</text>
+
+  <!-- ============================
+       YOUR APP BOX
+       ============================ -->
+  <rect x="340" y="236" width="280" height="64" rx="10" fill="#21262d" stroke="#30363d" stroke-width="1.5"/>
+  <text x="480" y="258" text-anchor="middle" fill="#6e7681" font-size="10">YOUR APPLICATION</text>
+  <text x="480" y="278" text-anchor="middle" fill="#e6edf3" font-size="13" font-weight="600">Python · Node.js · Bash · Go</text>
+  <text x="480" y="294" text-anchor="middle" fill="#6e7681" font-size="10">spawns subprocess, sends prompt via stdin</text>
+
+  <!-- Arrow App -> Mode A (left) -->
+  <path d="M 380 268 L 260 268 L 260 340" fill="none" stroke="#388bfd" stroke-width="1.5" marker-end="url(#arrBlue)"/>
+  <text x="290" y="260" text-anchor="middle" fill="#79c0ff" font-size="10" font-weight="600">Mode A</text>
+
+  <!-- Arrow App -> Mode B (right) -->
+  <path d="M 580 268 L 700 268 L 700 340" fill="none" stroke="#2ea043" stroke-width="1.5" marker-end="url(#arrGreen)"/>
+  <text x="670" y="260" text-anchor="middle" fill="#56d364" font-size="10" font-weight="600">Mode B</text>
+
+  <!-- ============================
+       MODE A BOX
+       ============================ -->
+  <rect x="40" y="340" width="400" height="240" rx="10" fill="#0d1117" stroke="#388bfd" stroke-width="1.5"/>
+  <!-- header -->
+  <rect x="40" y="340" width="400" height="30" rx="10" fill="url(#modeAHeader)"/>
+  <rect x="40" y="356" width="400" height="14" fill="url(#modeAHeader)"/>
+  <text x="240" y="361" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">Mode A - Metered / API</text>
+
+  <!-- Command block -->
+  <rect x="56" y="382" width="368" height="112" rx="6" fill="#010409"/>
+  <text x="68" y="399" fill="#f78166" font-size="10" font-family="'JetBrains Mono','Fira Code',monospace">$</text>
+  <text x="80" y="399" fill="#79c0ff" font-size="10" font-family="'JetBrains Mono','Fira Code',monospace">claude</text>
+  <text x="123" y="399" fill="#e6edf3" font-size="10" font-family="'JetBrains Mono','Fira Code',monospace">--print -</text>
+  <text x="80" y="415" fill="#8b949e" font-size="10" font-family="'JetBrains Mono','Fira Code',monospace">--output-format stream-json</text>
+  <text x="80" y="431" fill="#8b949e" font-size="10" font-family="'JetBrains Mono','Fira Code',monospace">--verbose</text>
+  <text x="80" y="447" fill="#8b949e" font-size="10" font-family="'JetBrains Mono','Fira Code',monospace">--dangerously-skip-permissions</text>
+  <text x="80" y="463" fill="#8b949e" font-size="10" font-family="'JetBrains Mono','Fira Code',monospace">--allowedTools "Edit Write Read Bash"</text>
+  <text x="80" y="479" fill="#8b949e" font-size="10" font-family="'JetBrains Mono','Fira Code',monospace">--max-turns 20</text>
+
+  <!-- Returns block -->
+  <rect x="56" y="504" width="368" height="64" rx="6" fill="#0d2049"/>
+  <text x="68" y="520" fill="#388bfd" font-size="10">Returns: JSON-Lines stream</text>
+  <text x="68" y="536" fill="#8b949e" font-size="10">total_cost_usd · input_tokens · output_tokens</text>
+  <text x="68" y="552" fill="#8b949e" font-size="10">session_id · num_turns · is_error</text>
+
+  <!-- ============================
+       MODE B BOX
+       ============================ -->
+  <rect x="520" y="340" width="400" height="240" rx="10" fill="#0d1117" stroke="#2ea043" stroke-width="1.5"/>
+  <!-- header -->
+  <rect x="520" y="340" width="400" height="30" rx="10" fill="url(#modeBHeader)"/>
+  <rect x="520" y="356" width="400" height="14" fill="url(#modeBHeader)"/>
+  <text x="720" y="361" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">Mode B - Subscription / Unlimited</text>
+
+  <!-- Command block -->
+  <rect x="536" y="382" width="368" height="112" rx="6" fill="#010409"/>
+  <text x="548" y="399" fill="#f78166" font-size="10" font-family="'JetBrains Mono','Fira Code',monospace">$</text>
+  <text x="560" y="399" fill="#79c0ff" font-size="10" font-family="'JetBrains Mono','Fira Code',monospace">claude</text>
+  <text x="560" y="415" fill="#8b949e" font-size="10" font-family="'JetBrains Mono','Fira Code',monospace">--dangerously-skip-permissions</text>
+  <text x="560" y="431" fill="#8b949e" font-size="10" font-family="'JetBrains Mono','Fira Code',monospace">--allowedTools "Edit Write Read Bash"</text>
+  <text x="560" y="447" fill="#8b949e" font-size="10" font-family="'JetBrains Mono','Fira Code',monospace">--max-turns 20</text>
+  <text x="548" y="463" fill="#56d364" font-size="10" font-family="'JetBrains Mono','Fira Code',monospace">&lt; prompt.txt</text>
+
+  <!-- Returns block -->
+  <rect x="536" y="504" width="368" height="64" rx="6" fill="#0a2e18"/>
+  <text x="548" y="520" fill="#2ea043" font-size="10">Returns: raw text response</text>
+  <text x="548" y="536" fill="#8b949e" font-size="10">ANSI codes stripped automatically</text>
+  <text x="548" y="552" fill="#8b949e" font-size="10">No cost tracking · subscription budget</text>
+
+  <!-- ============================
+       ARROWS TO CLAUDE BINARY
+       ============================ -->
+  <!-- Mode A down arrow -->
+  <line x1="240" y1="580" x2="240" y2="632" stroke="#388bfd" stroke-width="1.5" marker-end="url(#arrBlue)"/>
+  <!-- Mode B down arrow -->
+  <line x1="720" y1="580" x2="720" y2="632" stroke="#2ea043" stroke-width="1.5" marker-end="url(#arrGreen)"/>
+
+  <!-- Horizontal line connecting both to claude box -->
+  <line x1="240" y1="632" x2="720" y2="632" stroke="#6e7681" stroke-width="1.5"/>
+  <line x1="480" y1="632" x2="480" y2="656" stroke="#6e7681" stroke-width="1.5" marker-end="url(#arrGray)"/>
+
+  <!-- ============================
+       CLAUDE BINARY BOX
+       ============================ -->
+  <rect x="330" y="656" width="300" height="62" rx="10" fill="#21262d" stroke="#f78166" stroke-width="1.5"/>
+  <text x="480" y="678" text-anchor="middle" fill="#6e7681" font-size="10">CLAUDE BINARY</text>
+  <text x="480" y="698" text-anchor="middle" fill="#ffa657" font-size="14" font-weight="600">authenticated via subscription</text>
+
+  <!-- CLAUDE.md note -->
+  <text x="480" y="728" text-anchor="middle" fill="#484f58" font-size="10">CLAUDE.md auto-loaded from cwd · nesting guards stripped · --allowedTools sandboxed</text>
+</svg>
